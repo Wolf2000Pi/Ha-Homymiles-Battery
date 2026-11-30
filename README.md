@@ -39,8 +39,8 @@ TOU (time-of-use) schedules are not supported.
 1. Go to **Settings → Devices & services → Add integration**.
 2. Search for *Hoymiles Micro Energy Storage*.
 3. Enter the device IDs:
-   - **Master ID**, e.g. `MSA-280425420190`
-   - **Slave ID** (optional), e.g. `MSA-280024290466`
+   - **Master ID**, e.g. `MSA-012345678910`
+   - **Slave ID** (optional), e.g. `MSA-012345678911`
 
 The device ID is the serial number as it appears in the MQTT topics (`homeassistant/sensor/<dev_id>/...`).
 
