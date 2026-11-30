@@ -56,8 +56,7 @@ Die Geräte-ID ist die Seriennummer, wie sie in den MQTT-Topics steht (`homeassi
 
 ## Screenshots
 
-<!-- Bilder in den Ordner docs/ legen und so einbinden: -->
-<!-- ![Geräteübersicht](docs/screenshot-geraet.png) -->
+![Geräteübersicht](docs/Hoy1.PNG)
 
 ## Quellen
 
