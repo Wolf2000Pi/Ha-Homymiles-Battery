@@ -59,7 +59,7 @@ The device ID is the serial number as it appears in the MQTT topics (`homeassist
 Put images in a `docs/` folder and reference them like this:
 
 ```markdown
-![Device overview](docs/screenshot-device.png)
+![Device overview](docs/Hoy1.PNG)
 ```
 
 ## Credits
