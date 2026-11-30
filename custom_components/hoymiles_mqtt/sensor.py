@@ -122,7 +122,9 @@ async def async_setup_entry(
     for dev_id, is_master in configured_devices(entry):
         model = MODEL_MASTER if is_master else MODEL_SLAVE
         for description in SENSORS:
-            if description.master_only and not is_master:
+            # Aggregated system values (sys_*, daily energy) come only from the master.
+            system_value = description.master_only or description.key.startswith("sys_")
+            if system_value and not is_master:
                 continue
             entities.append(HoymilesSensor(entry.entry_id, dev_id, model, description))
     async_add_entities(entities)

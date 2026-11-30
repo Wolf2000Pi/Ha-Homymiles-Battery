@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hoymiles Micro Energy Storage",
+        "description": "Gib die Geräte-IDs (Seriennummern) ein. Die MQTT-Integration muss in Home Assistant eingerichtet sein.",
+        "data": {
+          "master_id": "Master-Geräte-ID (z. B. MSA-280425420190)",
+          "slave_id": "Slave-Geräte-ID (optional, z. B. MSA-280024290466)"
+        }
+      }
+    },
+    "error": {
+      "invalid_id": "Die Geräte-ID darf nur Buchstaben, Ziffern, '-' und '_' enthalten.",
+      "same_device": "Master und Slave dürfen nicht dasselbe Gerät sein."
+    },
+    "abort": {
+      "already_configured": "Dieser Master ist bereits eingerichtet.",
+      "mqtt_missing": "Die MQTT-Integration ist nicht eingerichtet. Bitte zuerst einrichten."
+    }
+  }
+}
