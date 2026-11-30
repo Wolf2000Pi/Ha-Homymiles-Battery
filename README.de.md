@@ -39,8 +39,8 @@ TOU-Zeitpläne (Time-of-Use) werden nicht unterstützt.
 1. **Einstellungen → Geräte & Dienste → Integration hinzufügen** öffnen.
 2. Nach *Hoymiles Micro Energy Storage* suchen.
 3. Die Geräte-IDs eingeben:
-   - **Master-ID**, z. B. `MSA-280425420190`
-   - **Slave-ID** (optional), z. B. `MSA-280024290466`
+   - **Master-ID**, z. B. `MSA-012345678910`
+   - **Slave-ID** (optional), z. B. `MSA-012345678911`
 
 Die Geräte-ID ist die Seriennummer, wie sie in den MQTT-Topics steht (`homeassistant/sensor/<dev_id>/...`).
 
