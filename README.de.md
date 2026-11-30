@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/hoymiles-logo.svg" alt="Hoymiles" height="58">
+</p>
+
 # Hoymiles Micro Energy Storage (MQTT) für Home Assistant
 
 [🇬🇧 English](README.md) | 🇩🇪 Deutsch
