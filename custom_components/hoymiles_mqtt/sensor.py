@@ -15,10 +15,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+    UnitOfElectricPotential,
     UnitOfEnergy,
     UnitOfPower,
     UnitOfTemperature,
-    UnitOfElectricPotential,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import EntityCategory
@@ -58,25 +58,25 @@ _ENERGY_DAY = {
 
 SENSORS: tuple[HoymilesSensorDescription, ...] = (
     # Second-granularity data (quick/state)
-    HoymilesSensorDescription(key="pv_p", name="PV input power", **_POWER),
-    HoymilesSensorDescription(key="grid_on_p", name="Grid port power", **_POWER),
-    HoymilesSensorDescription(key="grid_off_p", name="Off-grid port power", **_POWER),
-    HoymilesSensorDescription(key="bat_p", name="Battery power", **_POWER),
-    HoymilesSensorDescription(key="soc", name="Battery SOC", **_SOC),
-    HoymilesSensorDescription(key="bat_sts", name="Battery state"),
-    HoymilesSensorDescription(key="sys_soc", name="System SOC", **_SOC),
-    HoymilesSensorDescription(key="sys_pv_p", name="Off-grid PV power", **_POWER),
-    HoymilesSensorDescription(key="sys_pv2_p", name="Grid-tied PV power", **_POWER),
-    HoymilesSensorDescription(key="sys_bat_p", name="System battery power", **_POWER),
-    HoymilesSensorDescription(key="sys_grid_p", name="System grid power", **_POWER),
-    HoymilesSensorDescription(key="sys_load_p", name="System load power", **_POWER),
-    HoymilesSensorDescription(key="sys_plug_p", name="AC outlet power", **_POWER),
-    HoymilesSensorDescription(key="sys_sp_p", name="Smart socket power", **_POWER),
-    HoymilesSensorDescription(key="sys_eps_p", name="EPS output power", **_POWER),
+    HoymilesSensorDescription(key="pv_p", translation_key="pv_p", **_POWER),
+    HoymilesSensorDescription(key="grid_on_p", translation_key="grid_on_p", **_POWER),
+    HoymilesSensorDescription(key="grid_off_p", translation_key="grid_off_p", **_POWER),
+    HoymilesSensorDescription(key="bat_p", translation_key="bat_p", **_POWER),
+    HoymilesSensorDescription(key="soc", translation_key="soc", **_SOC),
+    HoymilesSensorDescription(key="bat_sts", translation_key="bat_sts"),
+    HoymilesSensorDescription(key="sys_soc", translation_key="sys_soc", **_SOC),
+    HoymilesSensorDescription(key="sys_pv_p", translation_key="sys_pv_p", **_POWER),
+    HoymilesSensorDescription(key="sys_pv2_p", translation_key="sys_pv2_p", **_POWER),
+    HoymilesSensorDescription(key="sys_bat_p", translation_key="sys_bat_p", **_POWER),
+    HoymilesSensorDescription(key="sys_grid_p", translation_key="sys_grid_p", **_POWER),
+    HoymilesSensorDescription(key="sys_load_p", translation_key="sys_load_p", **_POWER),
+    HoymilesSensorDescription(key="sys_plug_p", translation_key="sys_plug_p", **_POWER),
+    HoymilesSensorDescription(key="sys_sp_p", translation_key="sys_sp_p", **_POWER),
+    HoymilesSensorDescription(key="sys_eps_p", translation_key="sys_eps_p", **_POWER),
     # Device detailed data (device/state, every 5 min)
     HoymilesSensorDescription(
         key="bat_temp",
-        name="Battery temperature",
+        translation_key="bat_temp",
         channel="device",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -84,16 +84,15 @@ SENSORS: tuple[HoymilesSensorDescription, ...] = (
     ),
     HoymilesSensorDescription(
         key="bat_v",
-        name="Battery voltage",
+        translation_key="bat_v",
         channel="device",
         device_class=SensorDeviceClass.VOLTAGE,
         native_unit_of_measurement=UnitOfElectricPotential.VOLT,
         state_class=SensorStateClass.MEASUREMENT,
-        scale=1.0,
     ),
     HoymilesSensorDescription(
         key="rssi",
-        name="WiFi signal",
+        translation_key="rssi",
         channel="device",
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -101,14 +100,14 @@ SENSORS: tuple[HoymilesSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     # Aggregated daily energy (system/state, master only)
-    HoymilesSensorDescription(key="pv_e", name="Off-grid PV energy today", **_ENERGY_DAY),
-    HoymilesSensorDescription(key="pv2_e", name="Grid-tied PV energy today", **_ENERGY_DAY),
-    HoymilesSensorDescription(key="chg_e", name="Battery charge today", **_ENERGY_DAY),
-    HoymilesSensorDescription(key="dchg_e", name="Battery discharge today", **_ENERGY_DAY),
-    HoymilesSensorDescription(key="plug_in_e", name="Outlet import today", **_ENERGY_DAY),
-    HoymilesSensorDescription(key="plug_out_e", name="Outlet export today", **_ENERGY_DAY),
-    HoymilesSensorDescription(key="eps_in_e", name="EPS input total today", **_ENERGY_DAY),
-    HoymilesSensorDescription(key="eps_out_e", name="EPS output total today", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="pv_e", translation_key="pv_e", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="pv2_e", translation_key="pv2_e", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="chg_e", translation_key="chg_e", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="dchg_e", translation_key="dchg_e", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="plug_in_e", translation_key="plug_in_e", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="plug_out_e", translation_key="plug_out_e", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="eps_in_e", translation_key="eps_in_e", **_ENERGY_DAY),
+    HoymilesSensorDescription(key="eps_out_e", translation_key="eps_out_e", **_ENERGY_DAY),
 )
 
 

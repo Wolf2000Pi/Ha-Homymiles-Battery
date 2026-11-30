@@ -18,5 +18,63 @@
       "already_configured": "This master device is already configured.",
       "mqtt_missing": "The MQTT integration is not set up. Please set it up first."
     }
+  },
+  "entity": {
+    "sensor": {
+      "pv_p": { "name": "PV input power" },
+      "grid_on_p": { "name": "Grid port power" },
+      "grid_off_p": { "name": "Off-grid port power" },
+      "bat_p": { "name": "Battery power" },
+      "soc": { "name": "Battery SOC" },
+      "bat_sts": {
+        "name": "Battery state",
+        "state": {
+          "standby": "Standby",
+          "charge": "Charging",
+          "discharge": "Discharging",
+          "lock": "Locked (fault)"
+        }
+      },
+      "sys_soc": { "name": "System SOC" },
+      "sys_pv_p": { "name": "Off-grid PV power" },
+      "sys_pv2_p": { "name": "Grid-tied PV power" },
+      "sys_bat_p": { "name": "System battery power" },
+      "sys_grid_p": { "name": "System grid power" },
+      "sys_load_p": { "name": "System load power" },
+      "sys_plug_p": { "name": "AC outlet power" },
+      "sys_sp_p": { "name": "Smart socket power" },
+      "sys_eps_p": { "name": "EPS output power" },
+      "bat_temp": { "name": "Battery temperature" },
+      "bat_v": { "name": "Battery voltage" },
+      "rssi": { "name": "WiFi signal" },
+      "pv_e": { "name": "Off-grid PV energy today" },
+      "pv2_e": { "name": "Grid-tied PV energy today" },
+      "chg_e": { "name": "Battery charge today" },
+      "dchg_e": { "name": "Battery discharge today" },
+      "plug_in_e": { "name": "Outlet import today" },
+      "plug_out_e": { "name": "Outlet export today" },
+      "eps_in_e": { "name": "EPS input today" },
+      "eps_out_e": { "name": "EPS output today" }
+    },
+    "switch": {
+      "power": { "name": "Power" }
+    },
+    "number": {
+      "power_control": { "name": "Power control" },
+      "output_power_limit": { "name": "Output power limit" }
+    },
+    "select": {
+      "ems_mode": {
+        "name": "EMS mode",
+        "state": {
+          "general": "General (internal)",
+          "mqtt_ctrl": "MQTT control",
+          "tou_plan": "Schedule (TOU)"
+        }
+      }
+    },
+    "button": {
+      "reboot": { "name": "Reboot" }
+    }
   }
 }

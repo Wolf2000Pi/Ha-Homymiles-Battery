@@ -18,5 +18,63 @@
       "already_configured": "Dieser Master ist bereits eingerichtet.",
       "mqtt_missing": "Die MQTT-Integration ist nicht eingerichtet. Bitte zuerst einrichten."
     }
+  },
+  "entity": {
+    "sensor": {
+      "pv_p": { "name": "PV-Eingangsleistung" },
+      "grid_on_p": { "name": "Netzanschluss-Leistung" },
+      "grid_off_p": { "name": "Off-Grid-Anschluss-Leistung" },
+      "bat_p": { "name": "Batterieleistung" },
+      "soc": { "name": "Batterie-Ladestand" },
+      "bat_sts": {
+        "name": "Batteriestatus",
+        "state": {
+          "standby": "Bereit",
+          "charge": "Laden",
+          "discharge": "Entladen",
+          "lock": "Gesperrt (Fehler)"
+        }
+      },
+      "sys_soc": { "name": "System-Ladestand" },
+      "sys_pv_p": { "name": "Off-Grid-PV-Leistung" },
+      "sys_pv2_p": { "name": "Netzgekoppelte PV-Leistung" },
+      "sys_bat_p": { "name": "System-Batterieleistung" },
+      "sys_grid_p": { "name": "System-Netzleistung" },
+      "sys_load_p": { "name": "System-Verbrauchsleistung" },
+      "sys_plug_p": { "name": "Steckdosenleistung" },
+      "sys_sp_p": { "name": "Smart-Steckdosen-Leistung" },
+      "sys_eps_p": { "name": "EPS-Ausgangsleistung" },
+      "bat_temp": { "name": "Batterietemperatur" },
+      "bat_v": { "name": "Batteriespannung" },
+      "rssi": { "name": "WLAN-Signalstärke" },
+      "pv_e": { "name": "Off-Grid-PV-Energie heute" },
+      "pv2_e": { "name": "Netzgekoppelte PV-Energie heute" },
+      "chg_e": { "name": "Batterie geladen heute" },
+      "dchg_e": { "name": "Batterie entladen heute" },
+      "plug_in_e": { "name": "Steckdosen-Bezug heute" },
+      "plug_out_e": { "name": "Steckdosen-Einspeisung heute" },
+      "eps_in_e": { "name": "EPS-Eingang heute" },
+      "eps_out_e": { "name": "EPS-Ausgang heute" }
+    },
+    "switch": {
+      "power": { "name": "Gerät ein/aus" }
+    },
+    "number": {
+      "power_control": { "name": "Leistungsregelung" },
+      "output_power_limit": { "name": "Ausgangsleistungs-Limit" }
+    },
+    "select": {
+      "ems_mode": {
+        "name": "EMS-Modus",
+        "state": {
+          "general": "Allgemein (intern)",
+          "mqtt_ctrl": "MQTT-Steuerung",
+          "tou_plan": "Zeitplan (TOU)"
+        }
+      }
+    },
+    "button": {
+      "reboot": { "name": "Neustart" }
+    }
   }
 }

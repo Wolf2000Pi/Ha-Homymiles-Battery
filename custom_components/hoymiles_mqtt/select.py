@@ -31,7 +31,7 @@ async def async_setup_entry(
 class HoymilesEmsModeSelect(HoymilesEntity, SelectEntity):
     """EMS mode. The current mode is read from the system/state channel."""
 
-    _attr_name = "EMS mode"
+    _attr_translation_key = "ems_mode"
     _attr_options = EMS_MODES
     _channel = "system"
 

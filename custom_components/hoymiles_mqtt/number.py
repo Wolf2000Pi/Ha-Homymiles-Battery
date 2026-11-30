@@ -35,7 +35,7 @@ async def async_setup_entry(
                 entry.entry_id,
                 dev_id,
                 MODEL_MASTER,
-                name="Power control",
+                translation_key="power_control",
                 unique_suffix="power_ctrl",
                 min_value=-1000,
                 max_value=1000,
@@ -49,7 +49,7 @@ async def async_setup_entry(
                 entry.entry_id,
                 dev_id,
                 MODEL_MASTER,
-                name="Output power limit",
+                translation_key="output_power_limit",
                 unique_suffix="output_power",
                 min_value=100,
                 max_value=2000,
@@ -75,7 +75,7 @@ class HoymilesPowerNumber(HoymilesEntity, NumberEntity):
         dev_id: str,
         model: str,
         *,
-        name: str,
+        translation_key: str,
         unique_suffix: str,
         min_value: float,
         max_value: float,
@@ -85,7 +85,7 @@ class HoymilesPowerNumber(HoymilesEntity, NumberEntity):
     ) -> None:
         """Initialize the number entity."""
         super().__init__(entry_id, dev_id, model)
-        self._attr_name = name
+        self._attr_translation_key = translation_key
         self._attr_unique_id = f"{dev_id}_{unique_suffix}"
         self._attr_native_min_value = min_value
         self._attr_native_max_value = max_value

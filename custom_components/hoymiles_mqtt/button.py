@@ -28,7 +28,7 @@ async def async_setup_entry(
 class HoymilesRebootButton(HoymilesEntity, ButtonEntity):
     """Reboot the device."""
 
-    _attr_name = "Reboot"
+    _attr_translation_key = "reboot"
     _attr_device_class = ButtonDeviceClass.RESTART
 
     def __init__(self, entry_id: str, dev_id: str, model: str) -> None:

@@ -30,7 +30,7 @@ async def async_setup_entry(
 class HoymilesPowerSwitch(HoymilesEntity, SwitchEntity):
     """Power on/off control. The device does not publish its power state."""
 
-    _attr_name = "Power"
+    _attr_translation_key = "power"
     _attr_assumed_state = True
 
     def __init__(self, entry_id: str, dev_id: str, model: str) -> None:
