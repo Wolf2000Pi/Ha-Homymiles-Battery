@@ -1,7 +1,7 @@
 {
   "domain": "hoymiles_mqtt",
   "name": "Hoymiles Micro Energy Storage (MQTT)",
-  "codeowners": [],
+  "codeowners": ["@Wolf200Pi],
   "config_flow": true,
   "dependencies": ["mqtt"],
   "iot_class": "local_push",
