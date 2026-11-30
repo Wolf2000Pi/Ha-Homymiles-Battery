@@ -5,8 +5,8 @@
         "title": "Hoymiles Micro Energy Storage",
         "description": "Gib die Geräte-IDs (Seriennummern) ein. Die MQTT-Integration muss in Home Assistant eingerichtet sein.",
         "data": {
-          "master_id": "Master-Geräte-ID (z. B. MSA-280425420190)",
-          "slave_id": "Slave-Geräte-ID (optional, z. B. MSA-280024290466)"
+          "master_id": "Master-Geräte-ID (z. B. MSA-012345678910)",
+          "slave_id": "Slave-Geräte-ID (optional, z. B. MSA-012345678911)"
         }
       }
     },
