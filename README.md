@@ -56,7 +56,9 @@ The device ID is the serial number as it appears in the MQTT topics (`homeassist
 
 ## Screenshots
 
-![Device overview](docs/Hoy1.PNG)
+![Device overview](docs/Hoy1-1.PNG)
+![Device overview](docs/Hoy2.PNG)
+![Device overview](docs/Hoy3.PNG)
 
 ## Credits
 
