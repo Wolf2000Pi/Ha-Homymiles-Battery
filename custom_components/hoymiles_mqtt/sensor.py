@@ -35,6 +35,9 @@ class HoymilesSensorDescription(SensorEntityDescription):
     channel: str = "quick"
     scale: float = 1.0
     master_only: bool = False
+    # "positive" keeps only values > 0, "negative" keeps only values < 0 (as absolute value).
+    # None shows the raw signed value.
+    split_sign: str | None = None
 
 
 _POWER = {
@@ -62,12 +65,30 @@ SENSORS: tuple[HoymilesSensorDescription, ...] = (
     HoymilesSensorDescription(key="grid_on_p", translation_key="grid_on_p", **_POWER),
     HoymilesSensorDescription(key="grid_off_p", translation_key="grid_off_p", **_POWER),
     HoymilesSensorDescription(key="bat_p", translation_key="bat_p", **_POWER),
+    HoymilesSensorDescription(
+        key="bat_p", translation_key="bat_charge_p", split_sign="positive", **_POWER
+    ),
+    HoymilesSensorDescription(
+        key="bat_p", translation_key="bat_discharge_p", split_sign="negative", **_POWER
+    ),
     HoymilesSensorDescription(key="soc", translation_key="soc", **_SOC),
     HoymilesSensorDescription(key="bat_sts", translation_key="bat_sts"),
     HoymilesSensorDescription(key="sys_soc", translation_key="sys_soc", **_SOC),
     HoymilesSensorDescription(key="sys_pv_p", translation_key="sys_pv_p", **_POWER),
     HoymilesSensorDescription(key="sys_pv2_p", translation_key="sys_pv2_p", **_POWER),
     HoymilesSensorDescription(key="sys_bat_p", translation_key="sys_bat_p", **_POWER),
+    HoymilesSensorDescription(
+        key="sys_bat_p",
+        translation_key="sys_bat_charge_p",
+        split_sign="positive",
+        **_POWER,
+    ),
+    HoymilesSensorDescription(
+        key="sys_bat_p",
+        translation_key="sys_bat_discharge_p",
+        split_sign="negative",
+        **_POWER,
+    ),
     HoymilesSensorDescription(key="sys_grid_p", translation_key="sys_grid_p", **_POWER),
     HoymilesSensorDescription(key="sys_load_p", translation_key="sys_load_p", **_POWER),
     HoymilesSensorDescription(key="sys_plug_p", translation_key="sys_plug_p", **_POWER),
@@ -168,7 +189,12 @@ class HoymilesSensor(HoymilesEntity, SensorEntity):
         elif isinstance(raw, bool):
             value = int(raw)
         elif isinstance(raw, (int, float)):
-            value = round(raw * description.scale, 4)
+            number = raw * description.scale
+            if description.split_sign == "positive":
+                number = max(number, 0)
+            elif description.split_sign == "negative":
+                number = max(-number, 0)
+            value = round(number, 4)
         else:
             value = str(raw)
 

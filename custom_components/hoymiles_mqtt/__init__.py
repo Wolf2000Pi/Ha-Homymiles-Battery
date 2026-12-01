@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import DOMAIN, STATE_CHANNELS, signal_name, state_topic
@@ -48,6 +49,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             )
             store["unsubs"].append(unsub)
 
+        # Device info (model, firmware) comes from the device's retained config message.
+        unsub = await mqtt.async_subscribe(
+            hass,
+            f"homeassistant/switch/{dev_id}/config",
+            _make_config_handler(hass, entry, dev_id),
+        )
+        store["unsubs"].append(unsub)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
@@ -60,6 +69,37 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         for unsub in store["unsubs"]:
             unsub()
     return unload_ok
+
+
+def _make_config_handler(hass: HomeAssistant, entry: ConfigEntry, dev_id: str):
+    """Update the device registry entry with model and firmware from the device."""
+
+    @callback
+    def _handle(msg: Any) -> None:
+        try:
+            payload = json.loads(msg.payload)
+        except (TypeError, ValueError):
+            return
+        if not isinstance(payload, dict):
+            return
+        device = payload.get("device")
+        if not isinstance(device, dict):
+            return
+
+        model = device.get("model")
+        sw_version = device.get("sw_version")
+        if not model and not sw_version:
+            return
+
+        dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, dev_id)},
+            manufacturer=device.get("manufacturer") or "Hoymiles",
+            model=model,
+            sw_version=sw_version,
+        )
+
+    return _handle
 
 
 def _make_handler(hass: HomeAssistant, entry_id: str, dev_id: str, channel: str):

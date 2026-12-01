@@ -26,6 +26,10 @@
       "grid_on_p": { "name": "Netzanschluss-Leistung" },
       "grid_off_p": { "name": "Off-Grid-Anschluss-Leistung" },
       "bat_p": { "name": "Batterieleistung" },
+      "bat_charge_p": { "name": "Batterie-Ladeleistung" },
+      "bat_discharge_p": { "name": "Batterie-Entladeleistung" },
+      "sys_bat_charge_p": { "name": "System-Batterie-Ladeleistung" },
+      "sys_bat_discharge_p": { "name": "System-Batterie-Entladeleistung" },
       "soc": { "name": "Batterie-Ladestand" },
       "bat_sts": {
         "name": "Batteriestatus",

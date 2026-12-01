@@ -26,6 +26,10 @@
       "grid_on_p": { "name": "Grid port power" },
       "grid_off_p": { "name": "Off-grid port power" },
       "bat_p": { "name": "Battery power" },
+      "bat_charge_p": { "name": "Battery charging power" },
+      "bat_discharge_p": { "name": "Battery discharging power" },
+      "sys_bat_charge_p": { "name": "System battery charging power" },
+      "sys_bat_discharge_p": { "name": "System battery discharging power" },
       "soc": { "name": "Battery SOC" },
       "bat_sts": {
         "name": "Battery state",
