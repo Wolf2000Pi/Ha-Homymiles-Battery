@@ -151,15 +151,26 @@ class HoymilesSensor(HoymilesEntity, SensorEntity):
     def _handle_update(self) -> None:
         """Read the value from the latest payload."""
         description = self.entity_description
-        raw: Any = self._channel_data().get(description.key)
+        channel = self._channel_data()
 
-        value: Any = None
-        if isinstance(raw, bool):
-            value = None
+        # Nothing received yet on this channel: unknown.
+        if not channel:
+            self._attr_native_value = None
+            self.async_write_ha_state()
+            return
+
+        raw: Any = channel.get(description.key)
+
+        if raw is None:
+            # Channel has data, but this key is missing: numeric sensors show 0,
+            # text sensors show unknown.
+            value: Any = None if description.native_unit_of_measurement is None else 0
+        elif isinstance(raw, bool):
+            value = int(raw)
         elif isinstance(raw, (int, float)):
             value = round(raw * description.scale, 4)
-        elif isinstance(raw, str):
-            value = raw
+        else:
+            value = str(raw)
 
         self._attr_native_value = value
         self.async_write_ha_state()

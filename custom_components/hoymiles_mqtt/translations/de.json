@@ -6,7 +6,8 @@
         "description": "Gib die Geräte-IDs (Seriennummern) ein. Die MQTT-Integration muss in Home Assistant eingerichtet sein.",
         "data": {
           "master_id": "Master-Geräte-ID (z. B. MSA-012345678910)",
-          "slave_id": "Slave-Geräte-ID (optional, z. B. MSA-012345678911)"
+          "slave_id": "Slave-Geräte-ID (optional, z. B. MSA-012345678911)",
+          "multi_phase": "Mehrphasiger Master (Dreiphasen-Ausgang, aktiviert Leistungsgrenzen pro Phase)"
         }
       }
     },
@@ -61,7 +62,10 @@
     },
     "number": {
       "power_control": { "name": "Leistungsregelung" },
-      "output_power_limit": { "name": "Ausgangsleistungs-Limit" }
+      "output_power_limit": { "name": "Ausgangsleistungs-Limit" },
+      "phase_a_output_power": { "name": "Phase A Ausgangsleistung" },
+      "phase_b_output_power": { "name": "Phase B Ausgangsleistung" },
+      "phase_c_output_power": { "name": "Phase C Ausgangsleistung" }
     },
     "select": {
       "ems_mode": {

@@ -4,6 +4,7 @@ DOMAIN = "hoymiles_mqtt"
 
 CONF_MASTER_ID = "master_id"
 CONF_SLAVE_ID = "slave_id"
+CONF_MULTI_PHASE = "multi_phase"
 
 MODEL_MASTER = "HiBattery"
 MODEL_SLAVE = "MS-A2"

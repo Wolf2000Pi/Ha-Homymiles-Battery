@@ -6,7 +6,8 @@
         "description": "Enter the device IDs (serial numbers). The MQTT integration must be set up in Home Assistant.",
         "data": {
           "master_id": "Master device ID (e.g. MSA-012345678910)",
-          "slave_id": "Slave device ID (optional, e.g. MSA-012345678911)"
+          "slave_id": "Slave device ID (optional, e.g. MSA-012345678911)",
+          "multi_phase": "Multi-phase master (three-phase output, enables per-phase power limits)"
         }
       }
     },
@@ -61,7 +62,10 @@
     },
     "number": {
       "power_control": { "name": "Power control" },
-      "output_power_limit": { "name": "Output power limit" }
+      "output_power_limit": { "name": "Output power limit" },
+      "phase_a_output_power": { "name": "Phase A output power" },
+      "phase_b_output_power": { "name": "Phase B output power" },
+      "phase_c_output_power": { "name": "Phase C output power" }
     },
     "select": {
       "ems_mode": {
