@@ -64,7 +64,6 @@ SENSORS: tuple[HoymilesSensorDescription, ...] = (
     HoymilesSensorDescription(key="pv_p", translation_key="pv_p", **_POWER),
     HoymilesSensorDescription(key="grid_on_p", translation_key="grid_on_p", **_POWER),
     HoymilesSensorDescription(key="grid_off_p", translation_key="grid_off_p", **_POWER),
-    HoymilesSensorDescription(key="bat_p", translation_key="bat_p", **_POWER),
     HoymilesSensorDescription(
         key="bat_p", translation_key="bat_charge_p", split_sign="positive", **_POWER
     ),
@@ -76,7 +75,6 @@ SENSORS: tuple[HoymilesSensorDescription, ...] = (
     HoymilesSensorDescription(key="sys_soc", translation_key="sys_soc", **_SOC),
     HoymilesSensorDescription(key="sys_pv_p", translation_key="sys_pv_p", **_POWER),
     HoymilesSensorDescription(key="sys_pv2_p", translation_key="sys_pv2_p", **_POWER),
-    HoymilesSensorDescription(key="sys_bat_p", translation_key="sys_bat_p", **_POWER),
     HoymilesSensorDescription(
         key="sys_bat_p",
         translation_key="sys_bat_charge_p",
