@@ -166,7 +166,11 @@ class HoymilesSensor(HoymilesEntity, SensorEntity):
         super().__init__(entry_id, dev_id, model)
         self.entity_description = description
         self._channel = description.channel
-        self._attr_unique_id = f"{dev_id}_{description.channel}_{description.key}"
+        # Use the translation key (unique per entity) so derived sensors that share
+        # a data key (e.g. bat_charge_p and bat_p) do not collide.
+        self._attr_unique_id = (
+            f"{dev_id}_{description.channel}_{description.translation_key or description.key}"
+        )
 
     @callback
     def _handle_update(self) -> None:
