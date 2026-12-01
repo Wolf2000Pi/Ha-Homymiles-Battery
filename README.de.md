@@ -56,7 +56,9 @@ Die Geräte-ID ist die Seriennummer, wie sie in den MQTT-Topics steht (`homeassi
 
 ## Screenshots
 
-![Geräteübersicht](docs/Hoy1.PNG)
+![Device overview](docs/Hoy1-1.PNG)
+![Device overview](docs/Hoy2.PNG)
+![Device overview](docs/Hoy3.PNG)
 
 ## Quellen
 
