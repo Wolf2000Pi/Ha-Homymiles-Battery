@@ -197,6 +197,9 @@ class HoymilesSensor(HoymilesEntity, SensorEntity):
             elif description.split_sign == "negative":
                 number = max(-number, 0)
             value = round(number, 4)
+            # -0.0 would display as "-0"; normalise zero to a plain 0.0.
+            if value == 0:
+                value = 0.0
         else:
             value = str(raw)
 
