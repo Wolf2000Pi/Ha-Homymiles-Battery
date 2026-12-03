@@ -3,6 +3,14 @@
 </p>
 
 # Hoymiles Micro Energy Storage (MQTT) for Home Assistant
+[![GitHub Release](https://shields.io)](https://github.com)
+[![GitHub Pre-Release](https://shields.io)](https://github.com)
+[![HACS Default](https://shields.io)](https://github.com)
+[![HACS Custom](https://shields.io)](https://github.com)
+[![Downloads](https://shields.io)](https://github.com)
+[![Commit Activity](https://shields.io)](https://github.com)
+[![License](https://shields.io)](https://github.com)
+
 
 [English](README.md) | [Deutsch](README.de.md)
 
