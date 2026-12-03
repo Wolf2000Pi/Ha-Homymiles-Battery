@@ -49,7 +49,7 @@ TOU (time-of-use) schedules are not supported.
 3. Enter the device IDs:
    - **Master ID**, e.g. `MSA-012345678910`
    - **Slave ID** (optional), e.g. `MSA-012345678911`
-   - **Multi-phase master**: enable only for a three-phase master. Single-phase and battery-only installations leave it off.
+   - **Multi-phase master**: enable only for a three-phase master. Single-phase and battery-only installations leave it off. The min/max limits for the per-phase output power come from the device. If you changed the minimum output power in the S-Miles app, check the value there.
 
 The device ID is the serial number as it appears in the MQTT topics (`homeassistant/sensor/<dev_id>/...`).
 

@@ -49,7 +49,7 @@ TOU-Zeitpläne (Time-of-Use) werden nicht unterstützt.
 3. Die Geräte-IDs eingeben:
    - **Master-ID**, z. B. `MSA-012345678910`
    - **Slave-ID** (optional), z. B. `MSA-012345678911`
-   - **Mehrphasiger Master**: nur bei einem dreiphasigen Master aktivieren. Einphasige Anlagen und Anlagen mit nur einer Batterie lassen die Option aus.
+   - **Mehrphasiger Master**: nur bei einem dreiphasigen Master aktivieren. Einphasige Anlagen und Anlagen mit nur einer Batterie lassen die Option aus. Die Grenzen (Min/Max) der Phasen-Ausgangsleistung übernimmt die Integration vom Gerät. Wenn du die minimale Ausgangsleistung in der S-Miles App geändert hast, prüfe den Wert dort.
 
 Die Geräte-ID ist die Seriennummer, wie sie in den MQTT-Topics steht (`homeassistant/sensor/<dev_id>/...`).
 

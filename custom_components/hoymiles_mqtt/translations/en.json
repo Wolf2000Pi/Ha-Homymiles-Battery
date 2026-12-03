@@ -8,6 +8,9 @@
           "master_id": "Master device ID (e.g. MSA-012345678910)",
           "slave_id": "Slave device ID (optional, e.g. MSA-012345678911)",
           "multi_phase": "Multi-phase master (three-phase output, enables per-phase power limits)"
+        },
+        "data_description": {
+          "multi_phase": "Enable only if the master is three-phase. Single-phase installations and installations with only one battery leave this off. The integration takes the minimum output power from the device. If you changed it in the S-Miles app, check the value there."
         }
       }
     },

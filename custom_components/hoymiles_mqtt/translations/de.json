@@ -8,6 +8,9 @@
           "master_id": "Master-Geräte-ID (z. B. MSA-012345678910)",
           "slave_id": "Slave-Geräte-ID (optional, z. B. MSA-012345678911)",
           "multi_phase": "Mehrphasiger Master (Dreiphasen-Ausgang, aktiviert Leistungsgrenzen pro Phase)"
+        },
+        "data_description": {
+          "multi_phase": "Nur aktivieren, wenn der Master dreiphasig ist. Einphasige Anlagen und Anlagen mit nur einer Batterie lassen die Option aus. Die minimale Ausgangsleistung übernimmt die Integration vom Gerät. Falls du sie in der S-Miles App geändert hast, prüfe den Wert dort."
         }
       }
     },
