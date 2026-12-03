@@ -10,11 +10,13 @@ Custom Integration für Hoymiles Micro Energy Storage Geräte (HiBattery, MS-A2)
 
 ## Funktionen
 
-- Sensoren: PV-Leistung, Leistung an Grid- und Off-grid-Port, Batterieleistung und SOC, Batterietemperatur und -spannung, WLAN-Signal, Systemwerte und Tagesenergien
+- Sensoren: PV-Leistung, Leistung an Grid- und Off-grid-Port, Batterie-Lade- und Entladeleistung (aus dem Vorzeichen des Batteriewerts), Batterie-SOC, Batterietemperatur und -spannung, WLAN-Signal, Systemwerte und Tagesenergien
+- Gerätemodell und Firmware-Version werden aus der Konfigurationsnachricht des Geräts übernommen
 - Ein-/Ausschalter für das Gerät
 - EMS-Modus-Auswahl (`general`, `mqtt_ctrl`, `tou_plan`) - nur Master
 - Leistungsregelung (-1000 bis 1000 W, wird alle 30 s erneut gesendet) - nur Master
-- Ausgangsleistungsbegrenzung (100 bis 2000 W) - nur Master
+- Ausgangsleistungsbegrenzung (100 bis 2000 W bzw. der vom Gerät gemeldete Bereich) - nur Master
+- Ausgangsleistung pro Phase (Phase A/B/C) - nur Master und nur, wenn bei der Einrichtung *Mehrphasiger Master* aktiviert ist
 - Neustart-Button
 
 TOU-Zeitpläne (Time-of-Use) werden nicht unterstützt.
@@ -45,6 +47,7 @@ TOU-Zeitpläne (Time-of-Use) werden nicht unterstützt.
 3. Die Geräte-IDs eingeben:
    - **Master-ID**, z. B. `MSA-012345678910`
    - **Slave-ID** (optional), z. B. `MSA-012345678911`
+   - **Mehrphasiger Master**: nur bei einem dreiphasigen Master aktivieren. Einphasige Anlagen und Anlagen mit nur einer Batterie lassen die Option aus.
 
 Die Geräte-ID ist die Seriennummer, wie sie in den MQTT-Topics steht (`homeassistant/sensor/<dev_id>/...`).
 
@@ -53,6 +56,8 @@ Die Geräte-ID ist die Seriennummer, wie sie in den MQTT-Topics steht (`homeassi
 - Die Leistungsregelung wirkt nur, wenn der EMS-Modus auf `mqtt_ctrl` steht.
 - Das Gerät meldet Schalter- und Sollwert-Einstellungen nicht zurück, deshalb sind diese Entitäten als *angenommener Zustand* markiert.
 - Das Slave-Gerät liefert nur Sensoren und den Ein-/Ausschalter.
+- Lade- und Entladeleistung ergeben sich aus dem Vorzeichen der Batterieleistung. Laden wird als positiver Wert in *Batterie-Ladeleistung* angezeigt. Meldet dein Gerät das umgekehrte Vorzeichen, tausche die beiden Sensoren in `sensor.py` (`split_sign`).
+- Fehlende Werte zeigen numerische Sensoren als 0, sobald das Gerät einen Kanal gesendet hat. Vor der ersten Nachricht sind sie unbekannt.
 
 ## Screenshots
 

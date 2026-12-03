@@ -10,11 +10,13 @@ Custom integration for Hoymiles Micro Energy Storage devices (HiBattery, MS-A2) 
 
 ## Features
 
-- Sensors: PV power, grid and off-grid port power, battery power and SOC, battery temperature and voltage, WiFi signal, system aggregates and daily energy values
+- Sensors: PV power, grid and off-grid port power, battery charge and discharge power (split from the signed value), battery SOC, battery temperature and voltage, WiFi signal, system aggregates and daily energy values
+- Device model and firmware version are read from the device's config message
 - Power on/off switch
 - EMS mode select (`general`, `mqtt_ctrl`, `tou_plan`), master only
 - Power control (-1000 to 1000 W, re-sent every 30 s), master only
-- Output power limit (100 to 2000 W), master only
+- Output power limit (100 to 2000 W, or the range published by the device), master only
+- Per-phase output power (phase A/B/C), master only, only if *Multi-phase master* is enabled during setup
 - Reboot button
 
 TOU (time-of-use) schedules are not supported.
@@ -45,6 +47,7 @@ TOU (time-of-use) schedules are not supported.
 3. Enter the device IDs:
    - **Master ID**, e.g. `MSA-012345678910`
    - **Slave ID** (optional), e.g. `MSA-012345678911`
+   - **Multi-phase master**: enable only for a three-phase master. Single-phase and battery-only installations leave it off.
 
 The device ID is the serial number as it appears in the MQTT topics (`homeassistant/sensor/<dev_id>/...`).
 
@@ -53,6 +56,8 @@ The device ID is the serial number as it appears in the MQTT topics (`homeassist
 - Power control only has an effect when the EMS mode is set to `mqtt_ctrl`.
 - The device does not report switch and setpoint values back, so these entities show as *assumed state*.
 - The slave unit only provides sensors and the power switch. System-level values are reported by the master only.
+- Battery charge and discharge use the sign of the device's battery power. Charging is shown as a positive value in *Battery charging power*. If your device reports the opposite sign, the two sensors are swapped in `sensor.py` (`split_sign`).
+- Missing values for numeric sensors show 0 once the device has published a channel. Before the first message, they show as unknown.
 
 ## Screenshots
 
