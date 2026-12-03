@@ -6,6 +6,8 @@
 
 [🇬🇧 English](README.md) | 🇩🇪 Deutsch
 
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wolf2000Pi&repository=Ha-Homymiles-Battery&category=integration)
+
 Custom Integration für Hoymiles Micro Energy Storage Geräte (HiBattery, MS-A2) über MQTT, basierend auf dem *Hoymiles Micro Energy Storage MQTT Protocol Development Guide V0.5*.
 
 ## Funktionen
