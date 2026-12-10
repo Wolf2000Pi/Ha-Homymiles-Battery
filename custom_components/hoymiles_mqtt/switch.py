@@ -14,14 +14,17 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import MODEL_MASTER, MODEL_SLAVE
+from .const import CONF_MULTI_PHASE, MODEL_MASTER, MODEL_SLAVE
 from .entity import HoymilesEntity, async_publish, configured_devices
 
 _LOGGER = logging.getLogger(__name__)
 
-# Grid backup: force-charge to 100 % all day at up to 1000 W (protocol mode 1).
+# Grid backup: force-charge to 100 % all day (protocol mode 1).
+# Charge power is 1000 W per battery unit: 1000 W for single-phase, 3 x 1000 W for
+# multi-phase masters (one unit per phase).
 BACKUP_TARGET_SOC = 100
-BACKUP_CHARGE_POWER = 1000
+BACKUP_POWER_PER_PHASE = 1000
+BACKUP_PHASES = 3
 BACKUP_MIN_SOC = 10  # sl is required by the protocol but ignored in mode 1
 BACKUP_DAY_INDEX = 1
 ALL_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -43,7 +46,10 @@ async def async_setup_entry(
         entities.append(HoymilesPowerSwitch(entry.entry_id, dev_id, model))
         # Grid backup needs TOU, which the protocol only offers on master/standalone units.
         if is_master:
-            entities.append(HoymilesBackupSwitch(entry.entry_id, dev_id, model))
+            multi_phase = bool(entry.data.get(CONF_MULTI_PHASE, False))
+            entities.append(
+                HoymilesBackupSwitch(entry.entry_id, dev_id, model, multi_phase=multi_phase)
+            )
     async_add_entities(entities)
 
 
@@ -84,10 +90,13 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
     _attr_assumed_state = False
     _channel = "system"
 
-    def __init__(self, entry_id: str, dev_id: str, model: str) -> None:
+    def __init__(self, entry_id: str, dev_id: str, model: str, *, multi_phase: bool) -> None:
         """Initialize the switch."""
         super().__init__(entry_id, dev_id, model)
         self._attr_unique_id = f"{dev_id}_grid_backup"
+        # One battery unit per phase on a three-phase master.
+        units = BACKUP_PHASES if multi_phase else 1
+        self._charge_power = BACKUP_POWER_PER_PHASE * units
         self._attr_is_on = False
         self._last_error: str | None = None
         self._ems_topic = f"homeassistant/select/{dev_id}/ems_mode/command"
@@ -118,28 +127,6 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Configure force charging to 100 % and wait for the device to accept it."""
         self._last_error = None
-        unsub_trace = await self._async_trace_device_messages()
-        try:
-            await self._async_run_backup_on()
-        finally:
-            unsub_trace()
-
-    async def _async_trace_device_messages(self) -> Any:
-        """Log every device message during setup, to find the real ack topic."""
-
-        @callback
-        def _trace(msg: Any) -> None:
-            # Skip the per-second and per-5-minute status streams.
-            if msg.topic.endswith(("/quick/state", "/device/state", "/system/state")):
-                return
-            _LOGGER.info("Netz-Backup trace: %s: %s", msg.topic, msg.payload)
-
-        return await mqtt.async_subscribe(
-            self.hass, f"homeassistant/+/{self._dev_id}/#", _trace
-        )
-
-    async def _async_run_backup_on(self) -> None:
-        """Send the EMS mode and both schedules, waiting for each ack."""
         await async_publish(self.hass, self._ems_topic, "tou_plan")
         # The protocol applies schedules only once the mode is tou_plan.
         await asyncio.sleep(MODE_SETTLE_DELAY)
@@ -153,8 +140,8 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
                     "te": 96,  # 00:00 to 24:00
                     "sh": BACKUP_TARGET_SOC,
                     "sl": BACKUP_MIN_SOC,
-                    "pc": BACKUP_CHARGE_POWER,
-                    "pd": BACKUP_CHARGE_POWER,
+                    "pc": self._charge_power,
+                    "pd": self._charge_power,
                 }
             ],
         }

@@ -20,7 +20,7 @@ Custom integration for Hoymiles Micro Energy Storage devices (HiBattery, MS-A2) 
 - Sensors: PV power, grid and off-grid port power, battery charge and discharge power (split from the signed value), battery SOC, battery temperature and voltage, WiFi signal, system aggregates and daily energy values
 - Device model and firmware version are read from the device's config message
 - Power on/off switch
-- Grid backup switch (master only): charges the battery from the grid to 100 % at up to 1000 W via a TOU schedule
+- Grid backup switch (master only): charges the battery from the grid to 100 % via a TOU schedule. Charge power is 1000 W per battery unit (3 × 1000 W on a multi-phase master)
 - EMS mode select (`general`, `mqtt_ctrl`, `tou_plan`), master only
 - Power control (-1000 to 1000 W, re-sent every 30 s), master only
 - Output power limit (100 to 2000 W, or the range published by the device), master only
@@ -31,7 +31,10 @@ Full TOU (time-of-use) schedule editing is not supported. The grid backup switch
 
 ### Grid backup switch
 
-- **On:** sets the EMS mode to `tou_plan`, sends a daily schedule (force charge, 00:00 to 24:00, target SOC 100 %, charge power 1000 W) and a weekly schedule that applies it to all seven days. Each step waits for the device's acknowledgment. If a step fails or times out, the switch stays off and the error is shown in the attribute `last_error`.
+- **On:** sets the EMS mode to `tou_plan`, sends a daily schedule (force charge, 00:00 to 24:00, target SOC 100 %) and a weekly schedule that applies it to all seven days. Each step waits for the device's acknowledgment. If a step fails or times out, the switch stays off and the error is shown in the attribute `last_error`.
+- **Charge power:**
+  - Single-phase or battery-only master: 1000 W.
+  - Multi-phase master (option *Multi-phase master* enabled): 1000 W per phase, so 3 × 1000 W = 3000 W in total. Each battery unit is one phase.
 - **Off:** sets the EMS mode back to `general`.
 - The power control (`mqtt_ctrl`) has no effect while grid backup is on.
 - The protocol does not say what the device does once the battery reaches 100 %. Test this on your device before relying on it as backup.
