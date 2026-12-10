@@ -20,11 +20,12 @@ from .entity import HoymilesEntity, async_publish, configured_devices
 _LOGGER = logging.getLogger(__name__)
 
 # Grid backup: force-charge to 100 % all day (protocol mode 1).
-# Charge power is 1000 W per battery unit: 1000 W for single-phase, 3 x 1000 W for
-# multi-phase masters (one unit per phase).
+# Charge power is 1000 W per battery unit (one unit per phase on a multi-phase master),
+# but the device rejects pc/pd above 2000 W for this system (ack status 7).
 BACKUP_TARGET_SOC = 100
 BACKUP_POWER_PER_PHASE = 1000
 BACKUP_PHASES = 3
+BACKUP_MAX_CHARGE_POWER = 2000
 BACKUP_MIN_SOC = 10  # sl is required by the protocol but ignored in mode 1
 BACKUP_DAY_INDEX = 1
 ALL_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -96,7 +97,7 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
         self._attr_unique_id = f"{dev_id}_grid_backup"
         # One battery unit per phase on a three-phase master.
         units = BACKUP_PHASES if multi_phase else 1
-        self._charge_power = BACKUP_POWER_PER_PHASE * units
+        self._charge_power = min(BACKUP_POWER_PER_PHASE * units, BACKUP_MAX_CHARGE_POWER)
         self._attr_is_on = False
         self._last_error: str | None = None
         self._ems_topic = f"homeassistant/select/{dev_id}/ems_mode/command"
