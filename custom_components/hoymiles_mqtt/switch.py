@@ -95,6 +95,10 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
         self._day_ack_topic = f"homeassistant/sensor/{dev_id}/tou_day_plan/ack"
         self._week_topic = f"homeassistant/sensor/{dev_id}/tou_week_plan/set"
         self._week_ack_topic = f"homeassistant/sensor/{dev_id}/tou_week_plan/ack"
+        self._ack_queues: dict[str, asyncio.Queue[dict[str, Any]]] = {
+            self._day_ack_topic: asyncio.Queue(),
+            self._week_ack_topic: asyncio.Queue(),
+        }
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
@@ -207,32 +211,39 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
     async def _send_and_wait(
         self, publish_topic: str, ack_topic: str, payload: dict[str, Any]
     ) -> dict[str, Any] | None:
-        """Subscribe to the ack, publish the schedule, and wait for the ack."""
-        future: asyncio.Future[dict[str, Any]] = self.hass.loop.create_future()
+        """Publish the schedule and wait for the ack from the persistent queue."""
+        queue = self._ack_queues[ack_topic]
+        # Drop stale acks from earlier attempts so only this one is matched.
+        while not queue.empty():
+            queue.get_nowait()
+
+        body = json.dumps(payload)
+        _LOGGER.info("Netz-Backup: publish %s: %s", publish_topic, body)
+        await async_publish(self.hass, publish_topic, body)
+        try:
+            return await asyncio.wait_for(queue.get(), ACK_TIMEOUT)
+        except asyncio.TimeoutError:
+            _LOGGER.warning("Netz-Backup: no ack on %s within %ss", ack_topic, ACK_TIMEOUT)
+            return None
+
+    async def async_added_to_hass(self) -> None:
+        """Subscribe to the ack topics once, so no reply can arrive before we listen."""
+        await super().async_added_to_hass()
+        for topic in (self._day_ack_topic, self._week_ack_topic):
+            unsub = await mqtt.async_subscribe(self.hass, topic, self._make_ack_handler(topic))
+            self.async_on_remove(unsub)
+
+    def _make_ack_handler(self, topic: str) -> Any:
+        """Create a handler that queues acks for the given topic."""
 
         @callback
         def _on_ack(msg: Any) -> None:
             _LOGGER.info("Netz-Backup: received on %s: %s", msg.topic, msg.payload)
-            if future.done():
-                return
             try:
                 data = json.loads(msg.payload)
             except (TypeError, ValueError):
                 return
             if isinstance(data, dict):
-                future.set_result(data)
+                self._ack_queues[topic].put_nowait(data)
 
-        # Subscribe before publishing, so a fast ack is not missed.
-        unsub = await mqtt.async_subscribe(self.hass, ack_topic, _on_ack)
-        try:
-            body = json.dumps(payload)
-            _LOGGER.info("Netz-Backup: publish %s: %s", publish_topic, body)
-            await async_publish(self.hass, publish_topic, body)
-            return await asyncio.wait_for(future, ACK_TIMEOUT)
-        except asyncio.TimeoutError:
-            _LOGGER.warning(
-                "Netz-Backup: no ack on %s within %ss", ack_topic, ACK_TIMEOUT
-            )
-            return None
-        finally:
-            unsub()
+        return _on_ack
