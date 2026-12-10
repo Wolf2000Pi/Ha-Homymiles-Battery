@@ -114,6 +114,28 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Configure force charging to 100 % and wait for the device to accept it."""
         self._last_error = None
+        unsub_trace = await self._async_trace_device_messages()
+        try:
+            await self._async_run_backup_on()
+        finally:
+            unsub_trace()
+
+    async def _async_trace_device_messages(self) -> Any:
+        """Log every device message during setup, to find the real ack topic."""
+
+        @callback
+        def _trace(msg: Any) -> None:
+            # Skip the per-second and per-5-minute status streams.
+            if msg.topic.endswith(("/quick/state", "/device/state", "/system/state")):
+                return
+            _LOGGER.info("Netz-Backup trace: %s: %s", msg.topic, msg.payload)
+
+        return await mqtt.async_subscribe(
+            self.hass, f"homeassistant/+/{self._dev_id}/#", _trace
+        )
+
+    async def _async_run_backup_on(self) -> None:
+        """Send the EMS mode and both schedules, waiting for each ack."""
         await async_publish(self.hass, self._ems_topic, "tou_plan")
         # The protocol applies schedules only once the mode is tou_plan.
         await asyncio.sleep(MODE_SETTLE_DELAY)
