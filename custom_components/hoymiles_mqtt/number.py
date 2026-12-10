@@ -69,7 +69,7 @@ async def async_setup_entry(
         # Only for multi-phase installations (chosen during setup). One payload
         # carries all three phases, so the entities share one value store.
         if entry.data.get(CONF_MULTI_PHASE, False):
-            phase_values: dict[str, float] = {phase: 800.0 for phase in PHASES}
+            phase_values: dict[str, float] = {phase: 1000.0 for phase in PHASES}
             for phase in PHASES:
                 entities.append(
                     HoymilesPhaseNumber(
