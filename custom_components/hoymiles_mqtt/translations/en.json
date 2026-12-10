@@ -65,7 +65,8 @@
       "eps_out_e": { "name": "EPS output today" }
     },
     "switch": {
-      "power": { "name": "Power" }
+      "power": { "name": "Power" },
+      "grid_backup": { "name": "Grid backup" }
     },
     "number": {
       "power_control": { "name": "Power control" },

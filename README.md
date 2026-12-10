@@ -20,13 +20,21 @@ Custom integration for Hoymiles Micro Energy Storage devices (HiBattery, MS-A2) 
 - Sensors: PV power, grid and off-grid port power, battery charge and discharge power (split from the signed value), battery SOC, battery temperature and voltage, WiFi signal, system aggregates and daily energy values
 - Device model and firmware version are read from the device's config message
 - Power on/off switch
+- Grid backup switch (master only): charges the battery from the grid to 100 % at up to 1000 W via a TOU schedule
 - EMS mode select (`general`, `mqtt_ctrl`, `tou_plan`), master only
 - Power control (-1000 to 1000 W, re-sent every 30 s), master only
 - Output power limit (100 to 2000 W, or the range published by the device), master only
 - Per-phase output power (phase A/B/C), master only, only if *Multi-phase master* is enabled during setup
 - Reboot button
 
-TOU (time-of-use) schedules are not supported.
+Full TOU (time-of-use) schedule editing is not supported. The grid backup switch is the only TOU function and uses one fixed schedule.
+
+### Grid backup switch
+
+- **On:** sets the EMS mode to `tou_plan`, sends a daily schedule (force charge, 00:00 to 24:00, target SOC 100 %, charge power 1000 W) and a weekly schedule that applies it to all seven days. Each step waits for the device's acknowledgment. If a step fails or times out, the switch stays off and the error is shown in the attribute `last_error`.
+- **Off:** sets the EMS mode back to `general`.
+- The power control (`mqtt_ctrl`) has no effect while grid backup is on.
+- The protocol does not say what the device does once the battery reaches 100 %. Test this on your device before relying on it as backup.
 
 ## Requirements
 

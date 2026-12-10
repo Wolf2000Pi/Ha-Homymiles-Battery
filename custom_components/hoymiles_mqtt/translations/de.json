@@ -65,7 +65,8 @@
       "eps_out_e": { "name": "EPS-Ausgang heute" }
     },
     "switch": {
-      "power": { "name": "Gerät ein/aus" }
+      "power": { "name": "Gerät ein/aus" },
+      "grid_backup": { "name": "Netz-Backup" }
     },
     "number": {
       "power_control": { "name": "Leistungsregelung" },

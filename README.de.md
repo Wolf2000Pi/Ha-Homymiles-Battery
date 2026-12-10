@@ -20,13 +20,21 @@ Custom Integration für Hoymiles Micro Energy Storage Geräte (HiBattery, MS-A2)
 - Sensoren: PV-Leistung, Leistung an Grid- und Off-grid-Port, Batterie-Lade- und Entladeleistung (aus dem Vorzeichen des Batteriewerts), Batterie-SOC, Batterietemperatur und -spannung, WLAN-Signal, Systemwerte und Tagesenergien
 - Gerätemodell und Firmware-Version werden aus der Konfigurationsnachricht des Geräts übernommen
 - Ein-/Ausschalter für das Gerät
+- Netz-Backup-Schalter (nur Master): lädt den Akku vom Netz auf 100 % mit bis zu 1000 W über einen Zeitplan
 - EMS-Modus-Auswahl (`general`, `mqtt_ctrl`, `tou_plan`) - nur Master
 - Leistungsregelung (-1000 bis 1000 W, wird alle 30 s erneut gesendet) - nur Master
 - Ausgangsleistungsbegrenzung (100 bis 2000 W bzw. der vom Gerät gemeldete Bereich) - nur Master
 - Ausgangsleistung pro Phase (Phase A/B/C) - nur Master und nur, wenn bei der Einrichtung *Mehrphasiger Master* aktiviert ist
 - Neustart-Button
 
-TOU-Zeitpläne (Time-of-Use) werden nicht unterstützt.
+Die freie Bearbeitung von TOU-Zeitplänen (Time-of-Use) wird nicht unterstützt. Der Netz-Backup-Schalter ist die einzige TOU-Funktion und nutzt einen festen Zeitplan.
+
+### Netz-Backup-Schalter
+
+- **Ein:** setzt den EMS-Modus auf `tou_plan`, sendet einen Tagesplan (Zwangsladen, 00:00 bis 24:00, Ziel-SOC 100 %, Ladeleistung 1000 W) und einen Wochenplan, der ihn auf alle sieben Tage anwendet. Jeder Schritt wartet auf die Bestätigung des Geräts. Schlägt ein Schritt fehl oder läuft die Zeit ab, bleibt der Schalter aus, und der Fehler steht im Attribut `last_error`.
+- **Aus:** setzt den EMS-Modus zurück auf `general`.
+- Die Leistungsregelung (`mqtt_ctrl`) wirkt nicht, solange Netz-Backup aktiv ist.
+- Das Protokoll sagt nicht, was das Gerät macht, wenn der Akku 100 % erreicht. Teste das an deinem Gerät, bevor du dich darauf verlässt.
 
 ## Voraussetzungen
 
