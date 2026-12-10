@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from typing import Any
 
 from homeassistant.components import mqtt
@@ -16,6 +17,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import MODEL_MASTER, MODEL_SLAVE
 from .entity import HoymilesEntity, async_publish, configured_devices
 
+_LOGGER = logging.getLogger(__name__)
+
 # Grid backup: force-charge to 100 % all day at up to 1000 W (protocol mode 1).
 BACKUP_TARGET_SOC = 100
 BACKUP_CHARGE_POWER = 1000
@@ -23,7 +26,8 @@ BACKUP_MIN_SOC = 10  # sl is required by the protocol but ignored in mode 1
 BACKUP_DAY_INDEX = 1
 ALL_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-ACK_TIMEOUT = 15  # seconds to wait for a device acknowledgment
+ACK_TIMEOUT = 30  # seconds to wait for a device acknowledgment
+MODE_SETTLE_DELAY = 5  # seconds to let the device apply tou_plan before sending schedules
 TOU_NOT_ENABLED = 10  # ack status: EMS mode not yet set to tou_plan
 
 
@@ -112,7 +116,7 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
         self._last_error = None
         await async_publish(self.hass, self._ems_topic, "tou_plan")
         # The protocol applies schedules only once the mode is tou_plan.
-        await asyncio.sleep(2)
+        await asyncio.sleep(MODE_SETTLE_DELAY)
 
         day_payload = {
             "day_idx": BACKUP_DAY_INDEX,
@@ -174,7 +178,8 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
             ack = await self._send_and_wait(publish_topic, ack_topic, payload)
             if ack is None or ack.get("status") != TOU_NOT_ENABLED:
                 return ack
-            await asyncio.sleep(2)
+            _LOGGER.info("Netz-Backup: TOU not enabled yet on %s, retrying", self._dev_id)
+            await asyncio.sleep(MODE_SETTLE_DELAY)
         return ack
 
     async def _send_and_wait(
@@ -185,6 +190,7 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
 
         @callback
         def _on_ack(msg: Any) -> None:
+            _LOGGER.info("Netz-Backup: received on %s: %s", msg.topic, msg.payload)
             if future.done():
                 return
             try:
@@ -197,9 +203,14 @@ class HoymilesBackupSwitch(HoymilesEntity, SwitchEntity):
         # Subscribe before publishing, so a fast ack is not missed.
         unsub = await mqtt.async_subscribe(self.hass, ack_topic, _on_ack)
         try:
-            await async_publish(self.hass, publish_topic, json.dumps(payload))
+            body = json.dumps(payload)
+            _LOGGER.info("Netz-Backup: publish %s: %s", publish_topic, body)
+            await async_publish(self.hass, publish_topic, body)
             return await asyncio.wait_for(future, ACK_TIMEOUT)
         except asyncio.TimeoutError:
+            _LOGGER.warning(
+                "Netz-Backup: no ack on %s within %ss", ack_topic, ACK_TIMEOUT
+            )
             return None
         finally:
             unsub()
