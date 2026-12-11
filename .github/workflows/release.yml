@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          node-version: 22
 
       - name: Check that the release tag matches manifest.json
         run: |
