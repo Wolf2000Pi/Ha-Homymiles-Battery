@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check that the release tag matches manifest.json
+        run: |
+          VERSION=$(python3 -c "import json; print(json.load(open('custom_components/hoymiles_mqtt/manifest.json'))['version'])")
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match manifest version v$VERSION"
+            exit 1
+          fi
+
+      - name: Build zip (files at the root, as HACS expects)
+        run: |
+          cd custom_components/hoymiles_mqtt
+          zip -r "$GITHUB_WORKSPACE/hoymiles_mqtt.zip" .
+
+      - name: Upload zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "$GITHUB_WORKSPACE/hoymiles_mqtt.zip" --clobber
