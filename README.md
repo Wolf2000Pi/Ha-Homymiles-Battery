@@ -2,9 +2,9 @@
   <img src="docs/hoymiles-logo.svg" alt="Hoymiles" height="58">
 </p>
 
-# Hoymiles Micro Energy Storage (MQTT) for Home Assistant
+# Hoymiles Micro Energy Storage (MQTT) für Home Assistant
 
-[English](README.md) | [Deutsch](README.de.md)
+[🇩🇪 Deutsch](README.md) | 🇬🇧 English
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wolf2000Pi&repository=Ha-Homymiles-Battery&category=integration)
 
@@ -13,70 +13,70 @@
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![Downloads](https://img.shields.io/github/downloads/Wolf2000Pi/Ha-Homymiles-Battery/total)](https://github.com/Wolf2000Pi/Ha-Homymiles-Battery/releases)
 
-Custom integration for Hoymiles Micro Energy Storage devices (HiBattery, MS-A2) via MQTT, based on the *Hoymiles Micro Energy Storage MQTT Protocol Development Guide V0.5*.
+Custom Integration für Hoymiles Micro Energy Storage Geräte (HiBattery, MS-A2) über MQTT, basierend auf dem *Hoymiles Micro Energy Storage MQTT Protocol Development Guide V0.5*.
 
-## Features
+## Funktionen
 
-- Sensors: PV power, grid and off-grid port power, battery charge and discharge power (split from the signed value), battery SOC, battery temperature and voltage, WiFi signal, system aggregates and daily energy values
-- Device model and firmware version are read from the device's config message
-- Power on/off switch
-- Grid backup switch (master only): charges the battery from the grid to 100 % via a TOU schedule. Charge power is 1000 W per battery unit, capped at 2000 W because the device rejects higher values
-- EMS mode select (`general`, `mqtt_ctrl`, `tou_plan`), master only
-- Power control (-1000 to 1000 W, re-sent every 30 s), master only
-- Output power limit (100 to 2000 W, or the range published by the device), master only
-- Per-phase output power (phase A/B/C), master only, only if *Multi-phase master* is enabled during setup
-- Reboot button
+- Sensoren: PV-Leistung, Leistung an Grid- und Off-grid-Port, Batterie-Lade- und Entladeleistung (aus dem Vorzeichen des Batteriewerts), Batterie-SOC, Batterietemperatur und -spannung, WLAN-Signal, Systemwerte und Tagesenergien
+- Gerätemodell und Firmware-Version werden aus der Konfigurationsnachricht des Geräts übernommen
+- Ein-/Ausschalter für das Gerät
+- Netz-Backup-Schalter (nur Master): lädt den Akku vom Netz auf 100 % über einen Zeitplan. Ladeleistung 1000 W pro Batterie-Einheit, begrenzt auf 2000 W, weil das Gerät höhere Werte ablehnt
+- EMS-Modus-Auswahl (`general`, `mqtt_ctrl`, `tou_plan`) - nur Master
+- Leistungsregelung (-1000 bis 1000 W, wird alle 30 s erneut gesendet) - nur Master
+- Ausgangsleistungsbegrenzung (100 bis 2000 W bzw. der vom Gerät gemeldete Bereich) - nur Master
+- Ausgangsleistung pro Phase (Phase A/B/C) - nur Master und nur, wenn bei der Einrichtung *Mehrphasiger Master* aktiviert ist
+- Neustart-Button
 
-Full TOU (time-of-use) schedule editing is not supported. The grid backup switch is the only TOU function and uses one fixed schedule.
+Die freie Bearbeitung von TOU-Zeitplänen (Time-of-Use) wird nicht unterstützt. Der Netz-Backup-Schalter ist die einzige TOU-Funktion und nutzt einen festen Zeitplan.
 
-### Grid backup switch
+### Netz-Backup-Schalter
 
-- **On:** sets the EMS mode to `tou_plan`, sends a daily schedule (force charge, 00:00 to 24:00, target SOC 100 %) and a weekly schedule that applies it to all seven days. Each step waits for the device's acknowledgment. If a step fails or times out, the switch stays off and the error is shown in the attribute `last_error`.
-- **Charge power:**
-  - Single-phase or battery-only master: 1000 W.
-  - Multi-phase master (option *Multi-phase master* enabled): 1000 W per phase, capped at 2000 W in total. With two batteries this gives 2 × 1000 W = 2000 W.
-  - The device rejects a charge power above 2000 W (ack status 7: `pc value ... out of range [100, 2000]`), so 3000 W is not possible.
-- **Off:** sets the EMS mode back to `general`.
-- The power control (`mqtt_ctrl`) has no effect while grid backup is on.
-- The protocol does not say what the device does once the battery reaches 100 %. Test this on your device before relying on it as backup.
+- **Ein:** setzt den EMS-Modus auf `tou_plan`, sendet einen Tagesplan (Zwangsladen, 00:00 bis 24:00, Ziel-SOC 100 %) und einen Wochenplan, der ihn auf alle sieben Tage anwendet. Jeder Schritt wartet auf die Bestätigung des Geräts. Schlägt ein Schritt fehl oder läuft die Zeit ab, bleibt der Schalter aus, und der Fehler steht im Attribut `last_error`.
+- **Ladeleistung:**
+  - Einphasiger oder Batterie-Master: 1000 W.
+  - Mehrphasiger Master (Option *Mehrphasiger Master* aktiviert): 1000 W pro Phase, insgesamt begrenzt auf 2000 W. Bei zwei Batterien ergibt das 2 × 1000 W = 2000 W.
+  - Das Gerät lehnt eine Ladeleistung über 2000 W ab (Ack-Status 7: `pc value ... out of range [100, 2000]`), 3000 W sind also nicht möglich.
+- **Aus:** setzt den EMS-Modus zurück auf `general`.
+- Die Leistungsregelung (`mqtt_ctrl`) wirkt nicht, solange Netz-Backup aktiv ist.
+- Das Protokoll sagt nicht, was das Gerät macht, wenn der Akku 100 % erreicht. Teste das an deinem Gerät, bevor du dich darauf verlässt.
 
-## Requirements
+## Voraussetzungen
 
-- Home Assistant 2024.1 or newer
-- The **MQTT** integration set up and connected to the same broker as the devices
+- Home Assistant 2024.1 oder neuer
+- Die Integration **MQTT** ist eingerichtet und mit demselben Broker verbunden wie die Geräte
 
 ## Installation
 
-### Via HACS
+### Über HACS
 
-1. In HACS, open **Integrations**, then the menu (⋮) and **Custom repositories**.
-2. Add this repository URL with category **Integration**.
-3. Search for *Hoymiles Micro Energy Storage (MQTT)* and install it.
-4. Restart Home Assistant.
+1. In HACS **Integrationen** öffnen → Menü (⋮) → **Benutzerdefinierte Repositories**.
+2. Die URL dieses Repositorys eintragen, Kategorie **Integration**.
+3. Nach *Hoymiles Micro Energy Storage (MQTT)* suchen und installieren.
+4. Home Assistant neu starten.
 
-### Manual
+### Manuell
 
-1. Copy `custom_components/hoymiles_mqtt` into your Home Assistant `config/custom_components/` folder.
-2. Restart Home Assistant.
+1. Den Ordner `custom_components/hoymiles_mqtt` in `config/custom_components/` deines Home Assistant kopieren.
+2. Home Assistant neu starten.
 
-## Setup
+## Einrichtung
 
-1. Go to **Settings → Devices & services → Add integration**.
-2. Search for *Hoymiles Micro Energy Storage*.
-3. Enter the device IDs:
-   - **Master ID**, e.g. `MSA-012345678910`
-   - **Slave ID** (optional), e.g. `MSA-012345678911`
-   - **Multi-phase master**: enable only for a three-phase master. Single-phase and battery-only installations leave it off. The min/max limits for the per-phase output power come from the device. If you changed the minimum output power in the S-Miles app, check the value there.
+1. **Einstellungen → Geräte & Dienste → Integration hinzufügen** öffnen.
+2. Nach *Hoymiles Micro Energy Storage* suchen.
+3. Die Geräte-IDs eingeben:
+   - **Master-ID**, z. B. `MSA-012345678910`
+   - **Slave-ID** (optional), z. B. `MSA-012345678911`
+   - **Mehrphasiger Master**: nur bei einem dreiphasigen Master aktivieren. Einphasige Anlagen und Anlagen mit nur einer Batterie lassen die Option aus. Die Grenzen (Min/Max) der Phasen-Ausgangsleistung übernimmt die Integration vom Gerät. Wenn du die minimale Ausgangsleistung in der S-Miles App geändert hast, prüfe den Wert dort.
 
-The device ID is the serial number as it appears in the MQTT topics (`homeassistant/sensor/<dev_id>/...`).
+Die Geräte-ID ist die Seriennummer, wie sie in den MQTT-Topics steht (`homeassistant/sensor/<dev_id>/...`).
 
-## Notes
+## Hinweise
 
-- Power control only has an effect when the EMS mode is set to `mqtt_ctrl`.
-- The device does not report switch and setpoint values back, so these entities show as *assumed state*.
-- The slave unit only provides sensors and the power switch. System-level values are reported by the master only.
-- Battery charge and discharge use the sign of the device's battery power. Charging is shown as a positive value in *Battery charging power*. If your device reports the opposite sign, the two sensors are swapped in `sensor.py` (`split_sign`).
-- Missing values for numeric sensors show 0 once the device has published a channel. Before the first message, they show as unknown.
+- Die Leistungsregelung wirkt nur, wenn der EMS-Modus auf `mqtt_ctrl` steht.
+- Das Gerät meldet Schalter- und Sollwert-Einstellungen nicht zurück, deshalb sind diese Entitäten als *angenommener Zustand* markiert.
+- Das Slave-Gerät liefert nur Sensoren und den Ein-/Ausschalter.
+- Lade- und Entladeleistung ergeben sich aus dem Vorzeichen der Batterieleistung. Laden wird als positiver Wert in *Batterie-Ladeleistung* angezeigt. Meldet dein Gerät das umgekehrte Vorzeichen, tausche die beiden Sensoren in `sensor.py` (`split_sign`).
+- Fehlende Werte zeigen numerische Sensoren als 0, sobald das Gerät einen Kanal gesendet hat. Vor der ersten Nachricht sind sie unbekannt.
 
 ## Screenshots
 
@@ -84,6 +84,6 @@ The device ID is the serial number as it appears in the MQTT topics (`homeassist
 ![Device overview](docs/Hoy2.PNG)
 ![Device overview](docs/Hoy3.PNG)
 
-## Credits
+## Quellen
 
-Protocol: Hoymiles Micro Energy Storage MQTT Protocol Development Guide V0.5.
+Protokoll: Hoymiles Micro Energy Storage MQTT Protocol Development Guide V0.5.
