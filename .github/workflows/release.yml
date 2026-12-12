@@ -13,8 +13,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-        with:
-          node-version: 22
 
       - name: Check that the release tag matches manifest.json
         run: |
@@ -33,3 +31,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" "$GITHUB_WORKSPACE/hoymiles_mqtt.zip" --clobber
+
